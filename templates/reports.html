@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}گزارش‌ها | خرج‌یار{% endblock %}
+{% block page_heading %}گزارش‌های مالی{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-heading"><div><h3>گزارش ماهانه</h3><p>خلاصه عملکرد مالی در ماه انتخاب‌شده</p></div>
+    <form method="get" class="month-picker"><input type="month" name="month" value="{{ month }}"><button class="button button-primary" type="submit">نمایش</button></form>
+  </div>
+  <div class="stats-grid report-stats">
+    <article class="stat-card"><span>درآمد ماه</span><strong class="green-text">{{ totals.income|money }}</strong><small>تومان</small></article>
+    <article class="stat-card"><span>هزینه ماه</span><strong class="red-text">{{ totals.expense|money }}</strong><small>تومان</small></article>
+    <article class="stat-card"><span>مانده ماه</span><strong>{{ (totals.income-totals.expense)|money }}</strong><small>تومان</small></article>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h3>جزئیات هزینه‌ها</h3><p>تفکیک هزینه‌ها بر اساس دسته‌بندی</p></div></div>
+  {% if by_category %}<div class="table-wrap"><table><thead><tr><th>دسته‌بندی</th><th>مجموع هزینه (تومان)</th></tr></thead><tbody>{% for row in by_category %}<tr><td class="strong-cell">{{ row.category }}</td><td>{{ row.total|money }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><span>▤</span><strong>برای این ماه داده‌ای وجود ندارد</strong><p>پس از ثبت تراکنش‌ها، گزارش این بخش نمایش داده می‌شود.</p></div>{% endif %}
+</section>
+{% endblock %}

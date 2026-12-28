@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ 'ثبت تراکنش' if mode=='new' else 'ویرایش تراکنش' }} | خرج‌یار{% endblock %}
+{% block page_heading %}{{ 'ثبت تراکنش جدید' if mode=='new' else 'ویرایش تراکنش' }}{% endblock %}
+{% block content %}
+<section class="form-layout">
+  <div class="panel form-panel">
+    <div class="panel-heading"><div><h3>اطلاعات تراکنش</h3><p>فیلدهای زیر را با دقت تکمیل کنید.</p></div></div>
+    <form method="post" class="data-form" id="transactionForm">
+      <div class="field"><label for="kind">نوع تراکنش</label><select id="kind" name="kind" required><option value="expense" {% if not item or item.kind=='expense' %}selected{% endif %}>هزینه</option><option value="income" {% if item and item.kind=='income' %}selected{% endif %}>درآمد</option></select></div>
+      <div class="field"><label for="title">عنوان</label><input id="title" name="title" maxlength="80" required value="{{ item.title if item else '' }}" placeholder="مثلاً خرید کتاب"></div>
+      <div class="field"><label for="amount">مبلغ (تومان)</label><input id="amount" name="amount" type="number" min="1" step="1" required value="{{ item.amount if item else '' }}" placeholder="مثلاً 250000"></div>
+      <div class="field"><label for="category">دسته‌بندی</label><select id="category" name="category" required data-current="{{ item.category if item else '' }}"></select></div>
+      <div class="field"><label for="transaction_date">تاریخ</label><input id="transaction_date" name="transaction_date" type="date" required value="{{ item.transaction_date if item else today }}"></div>
+      <div class="field full"><label for="note">توضیحات (اختیاری)</label><textarea id="note" name="note" rows="3" maxlength="500" placeholder="توضیحات تکمیلی...">{{ item.note if item else '' }}</textarea></div>
+      <div class="form-actions"><button class="button button-primary" type="submit">{{ 'ثبت تراکنش' if mode=='new' else 'ذخیره تغییرات' }}</button><a class="button button-ghost" href="{{ url_for('transactions') }}">انصراف</a></div>
+    </form>
+  </div>
+  <aside class="info-panel"><span class="info-icon">✦</span><h3>یک یادآوری کوچک</h3><p>ثبت دقیق تاریخ و دسته‌بندی باعث می‌شود گزارش‌های مالی شما کاربردی‌تر و قابل‌اعتمادتر باشند.</p></aside>
+</section>
+<script>
+const incomeCategories = {{ income_categories|tojson }};
+const expenseCategories = {{ expense_categories|tojson }};
+const kindSelect = document.getElementById('kind');
+const categorySelect = document.getElementById('category');
+function refreshCategories() {
+  const values = kindSelect.value === 'income' ? incomeCategories : expenseCategories;
+  const previous = categorySelect.dataset.current || categorySelect.value;
+  categorySelect.innerHTML = '';
+  values.forEach(value => {
+    const option = document.createElement('option');
+    option.value = value; option.textContent = value;
+    if (value === previous) option.selected = true;
+    categorySelect.appendChild(option);
+  });
+  categorySelect.dataset.current = '';
+}
+kindSelect.addEventListener('change', refreshCategories);
+refreshCategories();
+</script>
+{% endblock %}

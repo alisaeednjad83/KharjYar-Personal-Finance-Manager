@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}تراکنش‌ها | خرج‌یار{% endblock %}
+{% block page_heading %}تراکنش‌ها{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-heading"><div><h3>همه تراکنش‌ها</h3><p>سوابق درآمد و هزینه خود را مدیریت کنید.</p></div><a class="button button-outline" href="{{ url_for('export_csv') }}">↓ خروجی CSV</a></div>
+  <form class="filter-form" method="get">
+    <input name="q" value="{{ q }}" placeholder="جست‌وجوی عنوان یا دسته‌بندی">
+    <select name="kind"><option value="">همه انواع</option><option value="income" {% if kind=='income' %}selected{% endif %}>درآمد</option><option value="expense" {% if kind=='expense' %}selected{% endif %}>هزینه</option></select>
+    <label>از <input type="date" name="start" value="{{ start }}"></label>
+    <label>تا <input type="date" name="end" value="{{ end }}"></label>
+    <button class="button button-primary" type="submit">اعمال فیلتر</button>
+    <a class="button button-ghost" href="{{ url_for('transactions') }}">پاک‌کردن</a>
+  </form>
+  {% if rows %}<div class="table-wrap"><table><thead><tr><th>عنوان</th><th>دسته‌بندی</th><th>تاریخ</th><th>نوع</th><th>مبلغ (تومان)</th><th>عملیات</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td class="strong-cell">{{ row.title }}{% if row.note %}<small class="row-note">{{ row.note }}</small>{% endif %}</td><td>{{ row.category }}</td><td>{{ row.transaction_date }}</td><td><span class="type-pill {{ row.kind }}">{{ 'درآمد' if row.kind=='income' else 'هزینه' }}</span></td><td class="amount {{ row.kind }}">{{ row.amount|money }}</td><td><div class="actions"><a href="{{ url_for('edit_transaction', transaction_id=row.id) }}">ویرایش</a><form method="post" action="{{ url_for('delete_transaction', transaction_id=row.id) }}" onsubmit="return confirm('از حذف این تراکنش مطمئن هستید؟')"><button class="delete-link" type="submit">حذف</button></form></div></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><span>⌕</span><strong>تراکنشی پیدا نشد</strong><p>فیلترها را تغییر دهید یا یک تراکنش جدید ثبت کنید.</p></div>{% endif %}
+</section>
+{% endblock %}

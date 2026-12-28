@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}داشبورد | خرج‌یار{% endblock %}
+{% block page_heading %}داشبورد مالی{% endblock %}
+{% block content %}
+<section class="welcome-row">
+  <div><h2>سلام، خوش آمدید 👋</h2><p>وضعیت مالی و آخرین فعالیت‌های خود را بررسی کنید.</p></div>
+  <div class="date-chip">امروز: {{ today }}</div>
+</section>
+<section class="stats-grid">
+  <article class="stat-card balance-card"><div class="stat-top"><span>موجودی خالص</span><span class="stat-icon">◈</span></div><strong>{{ summary.balance|money }}</strong><small>واحد پول: تومان</small></article>
+  <article class="stat-card"><div class="stat-top"><span>مجموع درآمد</span><span class="stat-icon green">↗</span></div><strong>{{ summary.income|money }}</strong><small>تمام دوره</small></article>
+  <article class="stat-card"><div class="stat-top"><span>مجموع هزینه</span><span class="stat-icon red">↘</span></div><strong>{{ summary.expense|money }}</strong><small>تمام دوره</small></article>
+</section>
+<section class="dashboard-grid">
+  <article class="panel chart-panel"><div class="panel-heading"><div><h3>روند درآمد و هزینه</h3><p>نمای کلی ماه‌های اخیر</p></div><span class="soft-label">ماهانه</span></div>
+    <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+  </article>
+  <article class="panel chart-panel"><div class="panel-heading"><div><h3>هزینه بر اساس دسته</h3><p>مجموع هزینه‌های ثبت‌شده</p></div></div>
+    <div class="chart-wrap doughnut-wrap"><canvas id="categoryChart"></canvas></div>
+  </article>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h3>آخرین تراکنش‌ها</h3><p>جدیدترین فعالیت‌های مالی شما</p></div><a class="text-link" href="{{ url_for('transactions') }}">مشاهده همه ←</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table><thead><tr><th>عنوان</th><th>دسته‌بندی</th><th>تاریخ</th><th>نوع</th><th>مبلغ (تومان)</th></tr></thead><tbody>
+  {% for row in recent %}<tr><td class="strong-cell">{{ row.title }}</td><td>{{ row.category }}</td><td>{{ row.transaction_date }}</td><td><span class="type-pill {{ row.kind }}">{{ 'درآمد' if row.kind == 'income' else 'هزینه' }}</span></td><td class="amount {{ row.kind }}">{{ '+' if row.kind == 'income' else '−' }} {{ row.amount|money }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><span>▤</span><strong>هنوز تراکنشی ثبت نشده است</strong><p>برای شروع، اولین درآمد یا هزینه خود را ثبت کنید.</p><a class="button button-primary" href="{{ url_for('add_transaction') }}">ثبت اولین تراکنش</a></div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const monthly = {{ monthly|tojson }};
+const categories = {{ categories|tojson }};
+if (window.Chart) {
+  new Chart(document.getElementById('monthlyChart'), {
+    type:'bar',
+    data:{labels:monthly.map(x=>x.month),datasets:[
+      {label:'درآمد',data:monthly.map(x=>x.income),backgroundColor:'#22a783',borderRadius:7},
+      {label:'هزینه',data:monthly.map(x=>x.expense),backgroundColor:'#ef7379',borderRadius:7}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true}}}
+  });
+  new Chart(document.getElementById('categoryChart'), {
+    type:'doughnut',
+    data:{labels:categories.map(x=>x.category),datasets:[{data:categories.map(x=>x.total),backgroundColor:['#276c69','#46a99a','#78c7ad','#f0b45e','#e98181','#8198d5','#9a83c5'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+  });
+}
+</script>
+{% endblock %}

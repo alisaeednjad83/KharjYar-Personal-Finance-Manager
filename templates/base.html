@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="خرج‌یار؛ مدیریت ساده درآمد، هزینه و بودجه شخصی">
+  <title>{% block title %}خرج‌یار{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">خ</span>
+        <span><strong>خرج‌یار</strong><small>مدیریت مالی شخصی</small></span>
+      </a>
+      <div class="nav-caption">منوی اصلی</div>
+      <nav class="main-nav">
+        <a class="{% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}"><span>▦</span> داشبورد</a>
+        <a class="{% if request.endpoint in ['transactions','add_transaction','edit_transaction'] %}active{% endif %}" href="{{ url_for('transactions') }}"><span>↕</span> تراکنش‌ها</a>
+        <a class="{% if request.endpoint == 'budgets' %}active{% endif %}" href="{{ url_for('budgets') }}"><span>◷</span> مدیریت بودجه</a>
+        <a class="{% if request.endpoint == 'reports' %}active{% endif %}" href="{{ url_for('reports') }}"><span>▤</span> گزارش‌ها</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="tip-card"><span>✦ نکته مالی</span><p>ثبت منظم هزینه‌ها، اولین قدم برای مدیریت بهتر پول است.</p></div>
+        <small>نسخه آموزشی ۱.۰</small>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div><span class="eyebrow">مدیریت هوشمند امور مالی</span><h1>{% block page_heading %}داشبورد{% endblock %}</h1></div>
+        <a class="button button-primary" href="{{ url_for('add_transaction') }}">＋ ثبت تراکنش</a>
+      </header>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="footer">خرج‌یار · ساخته‌شده برای مدیریت ساده‌تر امور مالی</footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

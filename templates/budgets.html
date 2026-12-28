@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}مدیریت بودجه | خرج‌یار{% endblock %}
+{% block page_heading %}مدیریت بودجه{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-heading"><div><h3>تعریف بودجه ماهانه</h3><p>برای هر دسته‌بندی، سقف هزینه ماه جاری را تعیین کنید.</p></div><span class="soft-label">{{ month }}</span></div>
+  <form method="post" class="budget-form">
+    <div class="field"><label for="category">دسته‌بندی هزینه</label><select name="category" id="category" required>{% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="amount">سقف بودجه (تومان)</label><input type="number" name="amount" id="amount" min="1" step="1" required placeholder="مثلاً 3000000"></div>
+    <button class="button button-primary" type="submit">ذخیره بودجه</button>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h3>وضعیت بودجه‌ها</h3><p>میزان مصرف بودجه در ماه جاری</p></div></div>
+  {% if rows %}<div class="budget-list">{% for row in rows %}
+    {% set percent = (row.spent * 100 / row.amount)|round|int %}
+    <div class="budget-item">
+      <div class="budget-title"><strong>{{ row.category }}</strong><span>{{ row.spent|money }} از {{ row.amount|money }} تومان</span></div>
+      <div class="progress"><span class="{% if percent >= 100 %}over{% endif %}" style="width: {{ [percent,100]|min }}%"></span></div>
+      <div class="budget-bottom"><small>{% if percent >= 100 %}بودجه مصرف شده یا از آن عبور کرده‌اید{% else %}{{ percent }}٪ مصرف شده{% endif %}</small>
+        <form method="post" action="{{ url_for('delete_budget', budget_id=row.id) }}" onsubmit="return confirm('این بودجه حذف شود؟')"><button class="delete-link" type="submit">حذف بودجه</button></form>
+      </div>
+    </div>
+  {% endfor %}</div>{% else %}<div class="empty-state"><span>◷</span><strong>هنوز بودجه‌ای تعریف نکرده‌اید</strong><p>از فرم بالا برای تعیین اولین بودجه استفاده کنید.</p></div>{% endif %}
+</section>
+{% endblock %}
